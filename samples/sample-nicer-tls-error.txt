@@ -1,0 +1,4 @@
+220.134.220.102
+(the server for the domain nicer.com.tw.)
+
+Remote server returned '554 5.4.0 <TLS Negotiation failed. Try again later.>'

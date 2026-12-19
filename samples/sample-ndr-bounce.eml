@@ -1,0 +1,34 @@
+From: postmaster@example-sender.com.tw
+To: admin@example-sender.com.tw
+Subject: Undeliverable: Monthly Report
+Date: Sat, 19 Dec 2026 02:15:00 +0800
+MIME-Version: 1.0
+Content-Type: multipart/report; report-type=delivery-status; boundary="----=_Part_DSN_001"
+
+------=_Part_DSN_001
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Delivery has failed to these recipients or groups:
+
+user@nicer.com.tw
+Your message wasn't delivered due to a TLS negotiation error.
+
+220.134.220.102
+(the server for the domain nicer.com.tw.)
+
+Remote server returned '554 5.4.0 <TLS Negotiation failed. Try again later.>'
+
+------=_Part_DSN_001
+Content-Type: message/delivery-status
+
+Reporting-MTA: dns; mail.example-sender.com.tw
+Arrival-Date: Sat, 19 Dec 2026 02:14:55 +0800
+
+Final-Recipient: rfc822; user@nicer.com.tw
+Action: failed
+Status: 5.4.0
+Remote-MTA: dns; 220.134.220.102
+Diagnostic-Code: smtp; 554 5.4.0 <TLS Negotiation failed. Try again later.>
+
+------=_Part_DSN_001--

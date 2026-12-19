@@ -1,0 +1,6 @@
+2026-12-19T02:10:01Z,Connect,220.134.220.102:25,220 mail.nicer.com.tw ESMTP
+2026-12-19T02:10:02Z,EHLO,220.134.220.102:25,250-STARTTLS
+2026-12-19T02:10:02Z,STARTTLS,220.134.220.102:25,220 2.0.0 Ready to start TLS
+2026-12-19T02:10:03Z,TLS,220.134.220.102:25,Remote server returned '554 5.4.0 <TLS Negotiation failed. Try again later.>'
+2026-12-19T02:12:40Z,Bounce,198.51.100.10:25,550 5.1.1 <missing@example.org>: Recipient address rejected: User unknown
+2026-12-19T02:15:11Z,Bounce,203.0.113.25:25,454 4.7.5 Certificate verification failed: certificate expired

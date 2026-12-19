@@ -425,9 +425,11 @@ internal static class MockSmtpIntegrationTests
                                 using var stream = client.GetStream();
                                 await handler(stream, _cts.Token);
                             }
-                            catch
+                            catch (Exception ex)
                             {
-                                // Ignore expected client disconnects during negative tests
+                                // Only helpful when diagnosing CI failures on real Windows Schannel
+                                if (ex is not IOException && ex is not OperationCanceledException && ex is not EndOfStreamException)
+                                    Console.Error.WriteLine($"[MockSmtpServer] {ex.GetType().Name}: {ex.Message}");
                             }
                         }
                     });

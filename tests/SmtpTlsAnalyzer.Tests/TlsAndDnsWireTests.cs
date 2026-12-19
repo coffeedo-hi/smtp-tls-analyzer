@@ -220,7 +220,15 @@ internal static class TlsAndDnsWireTests
             san.AddDnsName(d);
         san.AddIpAddress(IPAddress.Loopback);
         req.CertificateExtensions.Add(san.Build());
-        return req.CreateSelfSigned(notBefore, notAfter);
+        var ephemeral = req.CreateSelfSigned(notBefore, notAfter);
+        if (!OperatingSystem.IsWindows())
+            return ephemeral;
+
+        using (ephemeral)
+        {
+            var pfxBytes = ephemeral.Export(X509ContentType.Pfx);
+            return new X509Certificate2(pfxBytes, (string?)null, X509KeyStorageFlags.UserKeySet | X509KeyStorageFlags.Exportable);
+        }
     }
 
     private static bool ContainsSequence(byte[] haystack, byte[] needle)

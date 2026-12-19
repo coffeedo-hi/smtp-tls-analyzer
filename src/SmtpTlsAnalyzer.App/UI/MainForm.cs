@@ -16,7 +16,7 @@ public sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "SMTP TLS 診斷與錯誤分析工具 (SmtpTlsAnalyzer v1.0)";
+        Text = "SMTP TLS 診斷與錯誤分析工具 (SmtpTlsAnalyzer v1.0.1)";
         Size = new Size(1180, 760);
         MinimumSize = new Size(920, 620);
         StartPosition = FormStartPosition.CenterScreen;
@@ -70,6 +70,43 @@ public sealed class MainForm : Form
 
         Controls.Add(_tabs);
         Controls.Add(statusStrip);
+        _tabs.BringToFront();
+    }
+
+    internal (string IconSize, int TabCount, int SchannelProtocolCount) RunUiSmokeChecks()
+    {
+        if (Icon is null || Icon.Width <= 0 || Icon.Height <= 0)
+            throw new InvalidOperationException("Application icon failed to load.");
+
+        CreateControl();
+        PerformLayout();
+        Application.DoEvents();
+
+        for (var i = 0; i < _tabs.TabPages.Count; i++)
+        {
+            _tabs.SelectedIndex = i;
+            _tabs.TabPages[i].PerformLayout();
+            Application.DoEvents();
+        }
+        _tabs.SelectedIndex = 0;
+
+        var originalSize = Size;
+        Size = MinimumSize;
+        PerformLayout();
+        Application.DoEvents();
+
+        Size = originalSize;
+        PerformLayout();
+        Application.DoEvents();
+
+        var policy = new WindowsRegistrySchannelInspector().Inspect();
+        using var dlg = new SchannelDialog(policy, Icon);
+        dlg.CreateControl();
+        dlg.PerformLayout();
+        if (policy.IsWindowsPlatform && policy.Protocols.Count != 4)
+            throw new InvalidOperationException($"Expected 4 Schannel protocols on Windows, got {policy.Protocols.Count}.");
+
+        return ($"{Icon.Width}x{Icon.Height}", _tabs.TabPages.Count, policy.Protocols.Count);
     }
 
     private void LoadHistoryEntry(DiagnosticHistoryEntry entry)

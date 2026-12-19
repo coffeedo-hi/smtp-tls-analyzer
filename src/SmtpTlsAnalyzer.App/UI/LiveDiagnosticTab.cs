@@ -58,6 +58,8 @@ public sealed class LiveDiagnosticTab : UserControl
         _setStatus = setStatus;
         _getIcon = getIcon;
 
+        SuspendLayout();
+        Size = new Size(1120, 640);
         Dock = DockStyle.Fill;
         BackColor = SystemColors.Control;
         Padding = new Padding(8);
@@ -192,20 +194,41 @@ public sealed class LiveDiagnosticTab : UserControl
         grpConfig.Controls.Add(cfgGrid);
 
         // --- Middle Results SplitContainer ---
+        // Leave Panel1MinSize/Panel2MinSize at WinForms default (25) during construction because
+        // SplitContainer defaults to Width=150 and throws InvalidOperationException if min sizes exceed Width.
         var split = new SplitContainer
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Vertical,
-            Panel1MinSize = 180,
-            Panel2MinSize = 360,
             SplitterWidth = 6,
             Margin = new Padding(0, 6, 0, 6)
         };
-        Load += (_, _) =>
+        var splitterInitialized = false;
+        void ApplySafeSplitterLayout()
         {
-            if (split.Width > 500)
-                split.SplitterDistance = 240;
-        };
+            if (split.IsDisposed || split.Width < 500)
+                return;
+
+            const int targetPanel1Min = 140;
+            const int targetPanel2Min = 260;
+            var requiredWidth = targetPanel1Min + targetPanel2Min + split.SplitterWidth + 20;
+            if (split.Width < requiredWidth)
+                return;
+
+            if (split.Panel1MinSize != targetPanel1Min)
+                split.Panel1MinSize = targetPanel1Min;
+            if (split.Panel2MinSize != targetPanel2Min)
+                split.Panel2MinSize = targetPanel2Min;
+
+            if (!splitterInitialized)
+            {
+                var maxDist = split.Width - split.Panel2MinSize - split.SplitterWidth;
+                split.SplitterDistance = Math.Clamp(240, split.Panel1MinSize, maxDist);
+                splitterInitialized = true;
+            }
+        }
+        Load += (_, _) => ApplySafeSplitterLayout();
+        split.SizeChanged += (_, _) => ApplySafeSplitterLayout();
 
         var grpHosts = new GroupBox
         {
@@ -338,6 +361,8 @@ public sealed class LiveDiagnosticTab : UserControl
         root.Controls.Add(split, 0, 1);
         root.Controls.Add(exportBar, 0, 2);
         Controls.Add(root);
+        ResumeLayout(false);
+        PerformLayout();
     }
 
     public async Task RunTargetFromExternalAsync(string target, int port = 25)
@@ -621,9 +646,16 @@ public sealed class LiveDiagnosticTab : UserControl
     private void OnCopyItTemplate(object? sender, EventArgs e)
     {
         if (_currentReport is null) return;
-        var text = ReportGenerator.GenerateBilingualItEscalationTemplate(_currentReport, null);
-        Clipboard.SetText(text);
-        _setStatus("已複製中英對照 IT 回報範本至剪貼簿。");
+        try
+        {
+            var text = ReportGenerator.GenerateBilingualItEscalationTemplate(_currentReport, null);
+            Clipboard.SetText(text);
+            _setStatus("已複製中英對照 IT 回報範本至剪貼簿。");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"無法存取剪貼簿：\r\n{ex.Message}", "複製失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void ToggleBusy(bool busy)

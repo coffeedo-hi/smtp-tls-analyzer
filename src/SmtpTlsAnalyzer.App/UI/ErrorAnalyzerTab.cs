@@ -34,6 +34,8 @@ public sealed class ErrorAnalyzerTab : UserControl
         _setStatus = setStatus;
         _sendToLiveProbe = sendToLiveProbe;
 
+        SuspendLayout();
+        Size = new Size(1120, 640);
         Dock = DockStyle.Fill;
         BackColor = SystemColors.Control;
         Padding = new Padding(8);
@@ -182,6 +184,8 @@ public sealed class ErrorAnalyzerTab : UserControl
         root.Controls.Add(grpOutput, 0, 1);
         root.Controls.Add(exportBar, 0, 2);
         Controls.Add(root);
+        ResumeLayout(false);
+        PerformLayout();
 
         // Pre-analyze the default nicer.com.tw sample on startup (without polluting history)
         RunAnalysis("RawText", null, saveHistory: false);
@@ -357,7 +361,14 @@ public sealed class ErrorAnalyzerTab : UserControl
     private void OnCopyItTemplate(object? sender, EventArgs e)
     {
         if (_currentAnalysis is null) return;
-        Clipboard.SetText(ReportGenerator.GenerateBilingualItEscalationTemplate(null, _currentAnalysis));
-        _setStatus("已複製中英對照 IT 回報範本至剪貼簿。");
+        try
+        {
+            Clipboard.SetText(ReportGenerator.GenerateBilingualItEscalationTemplate(null, _currentAnalysis));
+            _setStatus("已複製中英對照 IT 回報範本至剪貼簿。");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"無法存取剪貼簿：\r\n{ex.Message}", "複製失敗", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 }

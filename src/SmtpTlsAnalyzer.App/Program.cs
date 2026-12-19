@@ -1,16 +1,118 @@
+using System.Runtime.InteropServices;
+using System.Text;
 using SmtpTlsAnalyzer.App.UI;
 
 namespace SmtpTlsAnalyzer.App;
 
 internal static class Program
 {
+    private static readonly string LogDirectory =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmtpTlsAnalyzer");
+    private static readonly string CrashLogPath = Path.Combine(LogDirectory, "crash.log");
+
     [STAThread]
-    private static void Main()
+    private static int Main(string[] args)
     {
+        var smokeIndex = Array.FindIndex(args, a => string.Equals(a, "--smoke-test", StringComparison.OrdinalIgnoreCase));
+        var isSmokeTest = smokeIndex >= 0;
+        var smokeOutputPath = isSmokeTest && smokeIndex + 1 < args.Length
+            ? args[smokeIndex + 1]
+            : isSmokeTest
+                ? Path.Combine(LogDirectory, "smoke-test.txt")
+                : null;
+
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => HandleFatalException(e.Exception, isSmokeTest, smokeOutputPath);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception ex)
+                HandleFatalException(ex, isSmokeTest, smokeOutputPath);
+        };
+
+        // ApplicationConfiguration.Initialize() already configures EnableVisualStyles,
+        // SetCompatibleTextRenderingDefault(false), and ApplicationHighDpiMode=PerMonitorV2.
         ApplicationConfiguration.Initialize();
-        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new MainForm());
+
+        try
+        {
+            if (isSmokeTest)
+            {
+                using var smokeForm = new MainForm();
+                smokeForm.Show();
+                var (iconSize, tabCount, schannelCount) = smokeForm.RunUiSmokeChecks();
+                smokeForm.Close();
+
+                var report = new StringBuilder();
+                report.AppendLine("SMOKE_TEST_PASS");
+                report.AppendLine($"OS={RuntimeInformation.OSDescription}");
+                report.AppendLine($"Version={Application.ProductVersion}");
+                report.AppendLine($"Icon={iconSize}");
+                report.AppendLine($"Tabs={tabCount}");
+                report.AppendLine($"SchannelProtocols={schannelCount}");
+                WriteTextSafe(smokeOutputPath, report.ToString());
+                return 0;
+            }
+
+            using var form = new MainForm();
+            Application.Run(form);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            HandleFatalException(ex, isSmokeTest, smokeOutputPath);
+            return 1;
+        }
+    }
+
+    private static void HandleFatalException(Exception ex, bool isSmokeTest, string? smokeOutputPath)
+    {
+        var details = $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}] {ex.GetType().FullName}: {ex.Message}{Environment.NewLine}{ex.StackTrace}";
+        if (ex.InnerException is not null)
+        {
+            details += $"{Environment.NewLine}--- InnerException ---{Environment.NewLine}{ex.InnerException}";
+        }
+
+        WriteTextSafe(CrashLogPath, details + Environment.NewLine + Environment.NewLine, append: true);
+
+        if (isSmokeTest)
+        {
+            WriteTextSafe(smokeOutputPath, "SMOKE_TEST_FAIL" + Environment.NewLine + details);
+            return;
+        }
+
+        try
+        {
+            MessageBox.Show(
+                $"程式啟動或執行時發生未預期的錯誤：\r\n\r\n{ex.GetType().Name}: {ex.Message}\r\n\r\n詳細錯誤記錄已寫入：\r\n{CrashLogPath}",
+                "SmtpTlsAnalyzer 錯誤提示",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+        catch
+        {
+            // Ignore secondary dialog errors
+        }
+    }
+
+    private static void WriteTextSafe(string? path, string content, bool append = false)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return;
+
+        try
+        {
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+
+            if (append)
+                File.AppendAllText(path, content, Encoding.UTF8);
+            else
+                File.WriteAllText(path, content, Encoding.UTF8);
+        }
+        catch
+        {
+            // Ignore logging I/O errors
+        }
     }
 }

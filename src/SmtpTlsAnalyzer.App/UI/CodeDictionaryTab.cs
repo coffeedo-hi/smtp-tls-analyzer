@@ -75,7 +75,6 @@ public sealed class CodeDictionaryTab : UserControl
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "分類", FillWeight = 18 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "中文標題", FillWeight = 28 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "英文名稱", FillWeight = 28 });
-        _grid.SelectionChanged += OnSelectionChanged;
 
         var detailGrp = new GroupBox { Text = "狀態碼詳細說明與建議處理方式", Dock = DockStyle.Fill, Padding = new Padding(8) };
         _txtDetail = new TextBox
@@ -95,6 +94,8 @@ public sealed class CodeDictionaryTab : UserControl
         Controls.Add(root);
 
         RefreshList();
+        _grid.SelectionChanged += OnSelectionChanged;
+        OnSelectionChanged(null, EventArgs.Empty);
     }
 
     private void RefreshList()

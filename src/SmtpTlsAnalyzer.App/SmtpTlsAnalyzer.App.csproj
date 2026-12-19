@@ -9,7 +9,8 @@
     <RootNamespace>SmtpTlsAnalyzer.App</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>1.0.1</Version>
     <Product>SMTP TLS 診斷與錯誤分析工具</Product>
     <Description>Windows 10 SMTP TLS 協商失敗深度診斷與 SMTP 錯誤原因分析桌面工具</Description>
     <Nullable>enable</Nullable>

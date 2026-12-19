@@ -64,7 +64,10 @@
 ## 建置與測試方式
 
 ### 下載執行檔
-前往本 Repository 的 [Releases](https://github.com/coffeedo-hi/smtp-tls-analyzer/releases) 下載 `SmtpTlsAnalyzer.exe`（或含範例的 `.zip`）。
+前往本 Repository 的 [Releases](https://github.com/coffeedo-hi/smtp-tls-analyzer/releases) 下載最新版本（目前 **`v1.0.1`**）的 `SmtpTlsAnalyzer.exe`（或含範例的 `.zip`）。
+
+### 啟動異常排查
+若程式於 Windows 啟動時發生未預期錯誤，會自動跳出錯誤提示視窗並將完整堆疊寫入 `%LocalAppData%\SmtpTlsAnalyzer\crash.log`；亦可執行 `SmtpTlsAnalyzer.exe --smoke-test` 進行快速自我檢測。
 
 ### 自行於 Windows 編譯
 需安裝 `.NET 8 SDK`，直接執行：

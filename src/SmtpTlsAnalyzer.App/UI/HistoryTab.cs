@@ -175,8 +175,10 @@ public sealed class HistoryTab : UserControl
     {
         if (_grid.SelectedRows.Count == 0) return;
         var ids = _grid.SelectedRows.Cast<DataGridViewRow>()
+            .Where(r => r.Index >= 0 && r.Index < _entries.Count)
             .Select(r => _entries[r.Index].Id)
             .ToList();
+        if (ids.Count == 0) return;
         _historyStore.Delete(ids);
         ReloadHistory();
         _setStatus($"已刪除 {ids.Count} 筆歷史紀錄。");

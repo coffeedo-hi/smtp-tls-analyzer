@@ -27,6 +27,7 @@ public sealed class LiveDiagnosticTab : UserControl
     private readonly Button _btnSchannel;
     private readonly ProgressBar _progress;
 
+    private readonly TabControl _innerTabs;
     private readonly ListBox _lstHosts;
     private readonly Label _lblHostBanner;
     private readonly DataGridView _gridFindings;
@@ -266,7 +267,7 @@ public sealed class LiveDiagnosticTab : UserControl
             Text = "尚未執行檢測。請輸入網域（如 nicer.com.tw）或 IP（如 220.134.220.102）後點擊「開始診斷」。"
         };
 
-        var innerTabs = new TabControl { Dock = DockStyle.Fill };
+        _innerTabs = new TabControl { Dock = DockStyle.Fill };
 
         // Inner Tab 1: Findings
         var tabFindings = new TabPage("診斷結論與根因");
@@ -335,10 +336,10 @@ public sealed class LiveDiagnosticTab : UserControl
         };
         tabTranscript.Controls.Add(_txtTranscript);
 
-        innerTabs.TabPages.AddRange([tabFindings, tabTls, tabCert, tabTranscript]);
+        _innerTabs.TabPages.AddRange([tabFindings, tabTls, tabCert, tabTranscript]);
 
         rightLayout.Controls.Add(_lblHostBanner, 0, 0);
-        rightLayout.Controls.Add(innerTabs, 0, 1);
+        rightLayout.Controls.Add(_innerTabs, 0, 1);
         split.Panel2.Controls.Add(rightLayout);
 
         // --- Bottom Export Toolbar ---
@@ -363,6 +364,12 @@ public sealed class LiveDiagnosticTab : UserControl
         Controls.Add(root);
         ResumeLayout(false);
         PerformLayout();
+    }
+
+    internal void SelectResultSubTab(int index)
+    {
+        if (index >= 0 && index < _innerTabs.TabPages.Count)
+            _innerTabs.SelectedIndex = index;
     }
 
     public async Task RunTargetFromExternalAsync(string target, int port = 25)

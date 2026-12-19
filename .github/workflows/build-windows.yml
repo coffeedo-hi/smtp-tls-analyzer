@@ -70,6 +70,26 @@ jobs:
             throw "Published SmtpTlsAnalyzer.exe failed startup smoke test with exit code $($proc.ExitCode)!"
           }
 
+      - name: Capture Real Windows Screenshots
+        shell: pwsh
+        run: |
+          $shotDir = Join-Path (Get-Location) "publish\screenshots"
+          New-Item -ItemType Directory -Path $shotDir -Force | Out-Null
+          $proc = Start-Process -FilePath "publish\SmtpTlsAnalyzer\SmtpTlsAnalyzer.exe" `
+            -ArgumentList "--capture-screenshots", $shotDir `
+            -Wait -PassThru
+          Get-ChildItem $shotDir
+          if ($proc.ExitCode -ne 0) {
+            if (Test-Path "$shotDir\capture-error.txt") { Get-Content "$shotDir\capture-error.txt" }
+            throw "Screenshot capture failed with exit code $($proc.ExitCode)"
+          }
+
+      - name: Upload Screenshots Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmtpTlsAnalyzer-screenshots
+          path: publish/screenshots/*.png
+
       - name: Package ZIP Bundle
         shell: pwsh
         run: |
@@ -89,21 +109,21 @@ jobs:
             publish/SmtpTlsAnalyzer-win10-x64-singlefile.zip
             publish/SmtpTlsAnalyzer/SmtpTlsAnalyzer.exe
 
-      - name: Create or Update GitHub Release (v1.0.1)
+      - name: Create or Update GitHub Release (v1.0.2)
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "v1.0.1"
+          $tag = "v1.0.2"
           $zip = "publish/SmtpTlsAnalyzer-win10-x64-singlefile.zip"
           $exe = "publish/SmtpTlsAnalyzer/SmtpTlsAnalyzer.exe"
           $notes = @'
-          ## SMTP TLS 診斷與錯誤分析工具 (SmtpTlsAnalyzer) v1.0.1
+          ## SMTP TLS 診斷與錯誤分析工具 (SmtpTlsAnalyzer) v1.0.2
 
-          ### 更新內容（修復 Windows 10 啟動閃退）
-          - **修復關鍵閃退**：修正 `LiveDiagnosticTab` 初始化 `SplitContainer` 時因預設寬度（150px）小於 `Panel1MinSize`/`Panel2MinSize` 所引發的 `InvalidOperationException`，改為視窗載入與尺寸就緒後動態套用安全範圍。
-          - **強化啟動初始化與錯誤記錄**：統一由 `ApplicationConfiguration.Initialize()` 設定 DPI（`PerMonitorV2`）與視覺樣式，補上 Common-Controls v6 manifest，並加入全域例外攔截與 `%LocalAppData%\SmtpTlsAnalyzer\crash.log` 錯誤提示視窗。
-          - **通過真實 Windows 單檔啟動實測**：CI 已直接執行打包後的 `SmtpTlsAnalyzer.exe --smoke-test`，確認主視窗、圖示、四個分頁、最小視窗縮放與 Windows Schannel 對話框皆可正常啟動且零例外。
+          ### 更新內容
+          - **新增視窗左下角專屬署名**：程式底部邊框狀態列最左側常駐顯示 **`by ㄚ龍ㄟ唉製作`**（不會被執行狀態訊息覆蓋）。
+          - **新增完整圖文使用說明**：GitHub 首頁 `README.md` 已補上實機操作畫面截圖與逐步教學，方便大家快速上手。
+          - **延續 v1.0.1 啟動穩定性修正**：已通過真實 Windows 單檔啟動 `--smoke-test`（含圖示、四個分頁、署名與 Schannel 視窗驗證）。
 
           ### 系統需求
           - **作業系統**：Windows 10 (x64) / Windows 11 / Windows Server 2016–2025
@@ -111,9 +131,7 @@ jobs:
 
           ### 下載與使用方式
           1. 下載下方 **`SmtpTlsAnalyzer.exe`** 直接雙擊執行，或下載 **`SmtpTlsAnalyzer-win10-x64-singlefile.zip`**（內含範例檔 `samples/` 與 `README.md`）。
-          2. 程式內建專屬經典 Windows 系統工具圖示（藍白漸層信封＋金色鎖頭與放大鏡）。
-          3. **分頁一（即時 SMTP / TLS 診斷）**：輸入網域（自動查 MX）或 IP，執行純安全無害探測（Connect → Banner → EHLO → STARTTLS → TLS 握手 → 加密後 EHLO → QUIT，不寄信、不傳帳密）。
-          4. **分頁二（SMTP 錯誤原因分析）**：預設已提供 `nicer.com.tw` / `220.134.220.102` / `554 5.4.0 <TLS Negotiation failed. Try again later.>` 範例，嚴格區分 SMTP 回應碼、增強狀態碼與內文語意，並可一鍵跳轉實測。
+          2. 完整圖文說明請見 GitHub 專案首頁 `README.md`。
           '@
 
           gh release view $tag 2>$null
@@ -121,5 +139,5 @@ jobs:
             gh release upload $tag $zip $exe --clobber
             gh release edit $tag --notes $notes
           } else {
-            gh release create $tag $zip $exe --title "SmtpTlsAnalyzer v1.0.1 (Windows 10 x64 單檔免安裝版)" --notes $notes
+            gh release create $tag $zip $exe --title "SmtpTlsAnalyzer v1.0.2 (Windows 10 x64 單檔免安裝版)" --notes $notes
           }

@@ -21,12 +21,27 @@ internal static class Program
                 ? Path.Combine(LogDirectory, "smoke-test.txt")
                 : null;
 
+        var shotIndex = Array.FindIndex(args, a => string.Equals(a, "--capture-screenshots", StringComparison.OrdinalIgnoreCase));
+        var isCaptureMode = shotIndex >= 0;
+        var shotDir = isCaptureMode && shotIndex + 1 < args.Length
+            ? args[shotIndex + 1]
+            : isCaptureMode
+                ? Path.Combine(LogDirectory, "screenshots")
+                : null;
+
+        var isAutomated = isSmokeTest || isCaptureMode;
+        var errorOutPath = isSmokeTest
+            ? smokeOutputPath
+            : isCaptureMode && !string.IsNullOrWhiteSpace(shotDir)
+                ? Path.Combine(shotDir, "capture-error.txt")
+                : null;
+
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-        Application.ThreadException += (_, e) => HandleFatalException(e.Exception, isSmokeTest, smokeOutputPath);
+        Application.ThreadException += (_, e) => HandleFatalException(e.Exception, isAutomated, errorOutPath);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception ex)
-                HandleFatalException(ex, isSmokeTest, smokeOutputPath);
+                HandleFatalException(ex, isAutomated, errorOutPath);
         };
 
         // ApplicationConfiguration.Initialize() already configures EnableVisualStyles,
@@ -39,7 +54,7 @@ internal static class Program
             {
                 using var smokeForm = new MainForm();
                 smokeForm.Show();
-                var (iconSize, tabCount, schannelCount) = smokeForm.RunUiSmokeChecks();
+                var (iconSize, tabCount, schannelCount, creditLabel) = smokeForm.RunUiSmokeChecks();
                 smokeForm.Close();
 
                 var report = new StringBuilder();
@@ -49,22 +64,31 @@ internal static class Program
                 report.AppendLine($"Icon={iconSize}");
                 report.AppendLine($"Tabs={tabCount}");
                 report.AppendLine($"SchannelProtocols={schannelCount}");
+                report.AppendLine($"CreditLabel={creditLabel}");
                 WriteTextSafe(smokeOutputPath, report.ToString());
                 return 0;
             }
 
-            using var form = new MainForm();
-            Application.Run(form);
+            if (isCaptureMode && !string.IsNullOrWhiteSpace(shotDir))
+            {
+                using var form = new MainForm();
+                form.CaptureDocumentationScreenshots(shotDir);
+                form.Close();
+                return 0;
+            }
+
+            using var mainForm = new MainForm();
+            Application.Run(mainForm);
             return 0;
         }
         catch (Exception ex)
         {
-            HandleFatalException(ex, isSmokeTest, smokeOutputPath);
+            HandleFatalException(ex, isAutomated, errorOutPath);
             return 1;
         }
     }
 
-    private static void HandleFatalException(Exception ex, bool isSmokeTest, string? smokeOutputPath)
+    private static void HandleFatalException(Exception ex, bool isAutomated, string? errorOutputPath)
     {
         var details = $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}] {ex.GetType().FullName}: {ex.Message}{Environment.NewLine}{ex.StackTrace}";
         if (ex.InnerException is not null)
@@ -74,9 +98,9 @@ internal static class Program
 
         WriteTextSafe(CrashLogPath, details + Environment.NewLine + Environment.NewLine, append: true);
 
-        if (isSmokeTest)
+        if (isAutomated)
         {
-            WriteTextSafe(smokeOutputPath, "SMOKE_TEST_FAIL" + Environment.NewLine + details);
+            WriteTextSafe(errorOutputPath, "AUTOMATED_RUN_FAIL" + Environment.NewLine + details);
             return;
         }
 

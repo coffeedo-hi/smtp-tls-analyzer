@@ -128,6 +128,29 @@ public sealed class HistoryTab : UserControl
             : $"共載入 {_entries.Count} 筆本機歷史紀錄。儲存位置：{_historyStore.HistoryFilePath}";
     }
 
+    internal void LoadDemoEntriesAndCompare(DiagnosticHistoryEntry before, DiagnosticHistoryEntry after)
+    {
+        _entries = [after, before];
+        _grid.Rows.Clear();
+        foreach (var entry in _entries)
+        {
+            _grid.Rows.Add(
+                entry.TimestampUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+                entry.Kind == HistoryEntryKind.LiveProbe ? "即時診斷" : "錯誤分析",
+                entry.TargetLabel,
+                entry.OverallStatus,
+                entry.SummaryZh);
+        }
+
+        _grid.ClearSelection();
+        if (_grid.Rows.Count >= 2)
+        {
+            _grid.Rows[0].Selected = true;
+            _grid.Rows[1].Selected = true;
+            OnCompareSelected(null, EventArgs.Empty);
+        }
+    }
+
     private void OnLoadSelected(object? sender, EventArgs e)
     {
         if (_grid.SelectedRows.Count == 0) return;

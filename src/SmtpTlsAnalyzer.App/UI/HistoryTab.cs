@@ -34,6 +34,7 @@ public sealed class HistoryTab : UserControl
             ColumnCount = 1,
             RowCount = 3
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 60f));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 40f));

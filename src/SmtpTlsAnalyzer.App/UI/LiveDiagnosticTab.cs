@@ -71,6 +71,7 @@ public sealed class LiveDiagnosticTab : UserControl
             ColumnCount = 1,
             RowCount = 3
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -92,11 +93,11 @@ public sealed class LiveDiagnosticTab : UserControl
             RowCount = 3
         };
         cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45f));
+        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
         cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30f));
+        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40f));
         cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
+        cfgGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20f));
 
         // Row 0
         cfgGrid.Controls.Add(MakeFieldLabel("目標網域 / IP："), 0, 0);
@@ -115,7 +116,7 @@ public sealed class LiveDiagnosticTab : UserControl
             DropDownStyle = ComboBoxStyle.DropDownList
         };
         _cboModePort.Items.AddRange([
-            "25 - STARTTLS (郵件伺服器對傳)",
+            "25 - STARTTLS (伺服器對傳)",
             "587 - STARTTLS (Submission)",
             "465 - Implicit TLS (SMTPS)",
             "自訂連接埠 (STARTTLS)",
@@ -224,7 +225,7 @@ public sealed class LiveDiagnosticTab : UserControl
             if (!splitterInitialized)
             {
                 var maxDist = split.Width - split.Panel2MinSize - split.SplitterWidth;
-                split.SplitterDistance = Math.Clamp(240, split.Panel1MinSize, maxDist);
+                split.SplitterDistance = Math.Clamp(265, split.Panel1MinSize, maxDist);
                 splitterInitialized = true;
             }
         }
@@ -241,6 +242,7 @@ public sealed class LiveDiagnosticTab : UserControl
         {
             Dock = DockStyle.Fill,
             IntegralHeight = false,
+            HorizontalScrollbar = true,
             Font = new Font("Microsoft JhengHei UI", 9.5f)
         };
         _lstHosts.SelectedIndexChanged += OnSelectedHostChanged;
@@ -253,14 +255,16 @@ public sealed class LiveDiagnosticTab : UserControl
             ColumnCount = 1,
             RowCount = 2
         };
-        rightLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        rightLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        rightLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
         rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
         _lblHostBanner = new Label
         {
             Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(10, 7, 10, 7),
+            AutoSize = false,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(10, 4, 10, 4),
             Margin = new Padding(0, 0, 0, 6),
             BackColor = SystemColors.Info,
             BorderStyle = BorderStyle.FixedSingle,
@@ -272,33 +276,35 @@ public sealed class LiveDiagnosticTab : UserControl
         // Inner Tab 1: Findings
         var tabFindings = new TabPage("診斷結論與根因");
         _gridFindings = CreateStandardGrid();
-        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "等級", FillWeight = 11 });
-        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "責任方向", FillWeight = 16 });
-        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "問題標題", FillWeight = 28 });
-        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "詳細原因", FillWeight = 38 });
-        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "建議處置", FillWeight = 38 });
+        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "等級", FillWeight = 10 });
+        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "責任方向", FillWeight = 14 });
+        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "問題標題", FillWeight = 24 });
+        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "詳細原因", FillWeight = 26 });
+        _gridFindings.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "建議處置", FillWeight = 26 });
         tabFindings.Controls.Add(_gridFindings);
 
         // Inner Tab 2: Raw TLS Matrix + SNI
         var tabTls = new TabPage("TLS 版本與 SNI 矩陣");
         var tlsLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(4) };
+        tlsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         tlsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        tlsLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        tlsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48f));
 
         _gridTlsMatrix = CreateStandardGrid();
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "測試版本", FillWeight = 12 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "SNI 主機名", FillWeight = 18 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "結果", FillWeight = 10 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "協商版本", FillWeight = 12 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cipher Suite", FillWeight = 30 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "強度", FillWeight = 10 });
-        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Alert / 錯誤訊息", FillWeight = 38 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "測試版本", FillWeight = 9 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "SNI 主機名", FillWeight = 14 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "結果", FillWeight = 7 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "協商版本", FillWeight = 9 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cipher Suite", FillWeight = 24 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "強度", FillWeight = 8 });
+        _gridTlsMatrix.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Alert / 錯誤訊息", FillWeight = 29 });
 
         _lblSniNote = new Label
         {
             Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(8, 6, 8, 6),
+            AutoSize = false,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(8, 4, 8, 4),
             Margin = new Padding(0, 6, 0, 0),
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = SystemColors.Window,

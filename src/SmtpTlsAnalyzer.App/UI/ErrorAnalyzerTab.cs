@@ -46,8 +46,9 @@ public sealed class ErrorAnalyzerTab : UserControl
             ColumnCount = 1,
             RowCount = 3
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 28f));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 72f));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 26f));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 74f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         // --- Input Group ---
@@ -58,6 +59,7 @@ public sealed class ErrorAnalyzerTab : UserControl
             Padding = new Padding(8)
         };
         var inputLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        inputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         inputLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
         inputLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -103,16 +105,18 @@ public sealed class ErrorAnalyzerTab : UserControl
             Padding = new Padding(8)
         };
         var outLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
-        outLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        outLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96f));
-        outLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58f));
-        outLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42f));
+        outLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        outLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
+        outLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112f));
+        outLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 60f));
+        outLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 40f));
 
         _lblTargetInfo = new Label
         {
             Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(8, 6, 8, 6),
+            AutoSize = false,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(8, 4, 8, 4),
             Margin = new Padding(0, 0, 0, 6),
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = SystemColors.Info,
@@ -144,10 +148,10 @@ public sealed class ErrorAnalyzerTab : UserControl
             BorderStyle = BorderStyle.Fixed3D,
             Margin = new Padding(0, 0, 0, 6)
         };
-        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "拆解層級", FillWeight = 22 });
-        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "代碼 / 關鍵詞", FillWeight = 22 });
-        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "分類 / 標準標題", FillWeight = 28 });
-        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "獨立技術意義與說明", FillWeight = 56 });
+        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "拆解層級", FillWeight = 18 });
+        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "代碼 / 關鍵詞", FillWeight = 14 });
+        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "分類 / 標準標題", FillWeight = 22 });
+        _gridLayers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "獨立技術意義與說明", FillWeight = 46 });
 
         _txtRecommendations = new TextBox
         {

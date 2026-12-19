@@ -10,8 +10,8 @@ public sealed class SchannelDialog : Form
     public SchannelDialog(SchannelPolicyReport report, Icon? appIcon)
     {
         Text = "本機 Windows Schannel TLS 政策（唯讀檢查）";
-        Size = new Size(760, 440);
-        MinimumSize = new Size(640, 360);
+        Size = new Size(920, 490);
+        MinimumSize = new Size(760, 400);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.Sizable;
         MaximizeBox = false;
@@ -28,16 +28,18 @@ public sealed class SchannelDialog : Form
             ColumnCount = 1,
             RowCount = 4
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50f));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 62f));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 38f));
-        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42f));
 
         var lblHeader = new Label
         {
-            AutoSize = true,
+            AutoSize = false,
             Dock = DockStyle.Fill,
-            Margin = new Padding(0, 0, 0, 8),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(0, 0, 0, 6),
             Text = $"作業系統：{report.OsVersionDescription}\r\n讀取路徑：HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\<TLS>\\Client（僅唯讀檢視，不會修改登錄檔）"
         };
 
@@ -50,14 +52,16 @@ public sealed class SchannelDialog : Form
             RowHeadersVisible = false,
             SelectionMode = DataGridViewSelectionMode.FullRowSelect,
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+            DefaultCellStyle = { WrapMode = DataGridViewTriState.True },
             BackgroundColor = SystemColors.Window,
             BorderStyle = BorderStyle.Fixed3D
         };
-        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "協定版本", FillWeight = 16 });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Enabled", FillWeight = 14 });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "DisabledByDefault", FillWeight = 20 });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "實際生效狀態", FillWeight = 32 });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "備註說明", FillWeight = 48 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "協定版本", FillWeight = 12 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Enabled", FillWeight = 13 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "DisabledByDefault", FillWeight = 17 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "實際生效狀態", FillWeight = 24 });
+        grid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "備註說明", FillWeight = 34 });
 
         foreach (var p in report.Protocols)
         {
@@ -92,8 +96,7 @@ public sealed class SchannelDialog : Form
         {
             Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.RightToLeft,
-            AutoSize = true,
-            Padding = new Padding(0, 8, 0, 0)
+            Padding = new Padding(0, 6, 0, 0)
         };
         var btnClose = new Button
         {

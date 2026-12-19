@@ -23,7 +23,8 @@ public sealed class CodeDictionaryTab : UserControl
             ColumnCount = 1,
             RowCount = 4
         };
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38f));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 68f));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 32f));
@@ -31,8 +32,9 @@ public sealed class CodeDictionaryTab : UserControl
         var infoBanner = new Label
         {
             Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(8, 6, 8, 6),
+            AutoSize = false,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(8, 4, 8, 4),
             Margin = new Padding(0, 0, 0, 6),
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = SystemColors.Info,

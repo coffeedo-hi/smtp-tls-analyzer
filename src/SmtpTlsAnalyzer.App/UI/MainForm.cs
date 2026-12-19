@@ -28,8 +28,8 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "SMTP TLS 診斷與錯誤分析工具 (SmtpTlsAnalyzer v1.0.2)";
-        Size = new Size(1180, 760);
-        MinimumSize = new Size(920, 620);
+        Size = new Size(1240, 790);
+        MinimumSize = new Size(960, 640);
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Microsoft JhengHei UI", 9.5f);
@@ -193,7 +193,7 @@ public sealed class MainForm : Form
         };
         _tabs.SelectedIndex = 3;
         _historyTab.LoadDemoEntriesAndCompare(beforeEntry, afterEntry);
-        SetStatus("示意畫面：修復前後比對 — 共 4 項指標明顯改善，無退化項目。");
+        SetStatus("示意畫面：歷史檢測紀錄修復前後差異比對");
         WaitForPaint();
         SaveWindowPng(this, Path.Combine(outputDirectory, "05-history-diff.png"));
 
